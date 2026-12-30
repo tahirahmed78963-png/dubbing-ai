@@ -1,0 +1,42 @@
+
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dubbing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081426;color:#f3f7ff;font-family:system-ui,Arial,sans-serif}main{max-width:760px;margin:auto;padding:22px 15px 40px}.head{display:flex;align-items:center;gap:12px}.logo{background:#174477;border-radius:15px;padding:12px;font-size:25px}h1{margin:0;font-size:29px}.muted{color:#a9bad0;font-size:13px}.hero,.card{background:#10243e;border:1px solid #294766;border-radius:18px;padding:17px;margin-top:16px}.hero{background:linear-gradient(125deg,#123b65,#10243e)}h2{margin:0 0 7px;font-size:20px}.upload{margin-top:13px;border:1.5px dashed #5289bd;border-radius:14px;padding:20px;text-align:center}input{max-width:100%;color:#dceaff}video{width:100%;max-height:300px;margin-top:12px;border-radius:12px;display:none;background:#000}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #29415c}.row:last-child{border:0}.pill{background:#153b31;color:#a4f0c8;border-radius:20px;padding:4px 9px;font-size:11px}.toggle{accent-color:#4b9cff;width:19px;height:19px}button{width:100%;border:0;border-radius:12px;background:#58a3ff;color:#06172b;font-weight:750;font-size:16px;padding:14px;margin-top:13px}button:disabled{opacity:.55}.status{background:#091a2e;border-radius:12px;padding:12px;margin-top:12px;color:#c2d5eb;font-size:13px;line-height:1.5}.warn{color:#ffd79a}.foot{font-size:12px;color:#94a9c2;line-height:1.5;margin-top:16px}
+</style></head><body><main>
+<div class="head"><div class="logo">🎙️</div><div><h1>Dubbing</h1><div class="muted">Chinese Shorts → Hindi AI Dubbing</div></div></div>
+<div class="hero"><span class="pill">MALE + FEMALE AUTO DETECTION</span><h2 style="margin-top:12px">अपनी वीडियो हिंदी में डब करें</h2><div class="muted">वीडियो अपलोड करें और dialogue dubbing की सेटिंग चुनें।</div></div>
+<section class="card"><b>1. Chinese वीडियो अपलोड करें</b><div class="upload">📹<p><input id="file" type="file" accept="video/mp4,video/quicktime,video/webm"></p><div class="muted">MP4 / MOV / WebM (अधिकतम 300 MB)</div></div><video id="vid" controls playsinline></video><div id="fname" class="muted"></div></section>
+<section class="card"><b>2. Dubbing सेटिंग</b>
+<div class="row"><span>👨 Male dialogue → Hindi male AI voice</span><span class="pill">AUTO</span></div>
+<div class="row"><span>👩 Female dialogue → Hindi female AI voice</span><span class="pill">AUTO</span></div>
+<div class="row"><span>🎵 Original background music रखें</span><input class="toggle" id="music" type="checkbox" checked></div>
+<div class="row"><span>🔊 Original Chinese dialogue हटाएँ</span><input class="toggle" id="dialogue" type="checkbox" checked></div>
+<div class="row"><span>🌐 Chinese → Hindi translation</span><span class="pill">AUTO</span></div>
+<button id="start">Hindi Dubbing तैयार करें</button>
+<div class="status" id="status">वीडियो चुनें और बटन दबाएँ। Backend चल रहा होना चाहिए।</div>
+</section>
+<section class="card"><b>3. तैयार वीडियो</b><video id="out" controls playsinline></video><a id="download" style="display:none;color:#8fc4ff" download="hindi-dubbed.mp4">⬇ Download Hindi Video</a></section>
+<div class="foot warn">ध्यान दें: यह backend starter है। असली processing के लिए FFmpeg, AI models और service setup चाहिए। Speaker की आवाज़ के आधार पर male/female पहचान अनुमानित होती है, हमेशा सही नहीं। Music और dialogue पूरी तरह अलग न भी हो पाएँ।</div>
+</main><script>
+const f=document.getElementById('file'),v=document.getElementById('vid'),n=document.getElementById('fname'),s=document.getElementById('status');
+let u;
+f.onchange=()=>{const x=f.files[0];if(!x)return;if(u)URL.revokeObjectURL(u);u=URL.createObjectURL(x);v.src=u;v.style.display='block';n.textContent=x.name};
+document.getElementById('start').onclick=async()=>{
+ const file=f.files[0]; if(!file){s.textContent='पहले वीडियो अपलोड करें।';return}
+ const b=document.getElementById('start');b.disabled=true;
+ s.textContent='वीडियो server पर भेजी जा रही है…';
+ const data=new FormData();data.append('video',file);
+ data.append('keep_music',document.getElementById('music').checked?'true':'false');
+ data.append('remove_original_dialogue',document.getElementById('dialogue').checked?'true':'false');
+ try{
+  const r=await fetch('/api/dub',{method:'POST',body:data});
+  const j=await r.json(); if(!r.ok)throw new Error(j.detail||'Processing failed');
+  const out=document.getElementById('out'),a=document.getElementById('download');
+  out.src=j.download_url;out.style.display='block';a.href=j.download_url;a.style.display='inline-block';
+  s.textContent='Dubbed video तैयार है।';
+ }catch(e){s.textContent='काम पूरा नहीं हुआ: '+e.message+' — Server log/README देखें।'}
+ finally{b.disabled=false}
+};
+</script></body></html>
