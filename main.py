@@ -4,7 +4,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from dotenv import load_dotenv
-
+from ai_pipeline import check_ai_services
 load_dotenv()
 BASE = Path(__file__).resolve().parent
 UPLOADS, OUTPUTS = BASE/"uploads", BASE/"outputs"
@@ -15,7 +15,9 @@ app = FastAPI(title="Dubbing API")
 @app.get("/api/health")
 def health():
     return {"ok": True, "message": "Dubbing backend is running"}
-
+@app.get("/api/ai-status")
+def ai_status():
+    return check_ai_services()
 def require_binary(name):
     if shutil.which(name) is None:
         raise RuntimeError(f"{name} is not installed or not on PATH")
