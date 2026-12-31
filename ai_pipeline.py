@@ -1,4 +1,7 @@
 import os
+import requests
+
+HF_API_URL = "https://router.huggingface.co/v1/chat/completions"
 
 def check_ai_services():
     token = os.getenv("HF_TOKEN")
@@ -6,10 +9,10 @@ def check_ai_services():
     if not token:
         return {
             "ok": False,
-            "message": "Hugging Face token is missing"
+            "message": "HF_TOKEN is missing"
         }
 
     return {
-        "ok": False,
-        "message": "Token configured, but AI dubbing services are not connected yet"
+        "ok": True,
+        "message": "Hugging Face token configured"
     }
