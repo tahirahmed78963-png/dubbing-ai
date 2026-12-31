@@ -1,5 +1,4 @@
 import os
-import requests
 
 def check_ai_services():
     token = os.getenv("HF_TOKEN")
@@ -7,10 +6,10 @@ def check_ai_services():
     if not token:
         return {
             "ok": False,
-            "message": "Hugging Face token is not configured"
+            "message": "Hugging Face token is missing"
         }
 
     return {
-        "ok": True,
-        "message": "AI service token is configured"
+        "ok": False,
+        "message": "Token configured, but AI dubbing services are not connected yet"
     }
